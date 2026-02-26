@@ -81,4 +81,4 @@ with gr.Blocks(title="MultiCam Soccer Analytics: Easy UI", theme=gr.themes.Base(
 if __name__ == "__main__":
     print("[*] Starting Web UI for Computer Vision...")
     print("[*] You can access the interface in your browser once loaded below!")
-    demo.launch(server_name="127.0.0.1", server_port=7860, show_error=True)
+    demo.launch(server_name="127.0.0.1", server_port=7860, show_error=True, inbrowser=True)
