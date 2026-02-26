@@ -1,24 +1,41 @@
 import cv2
 from ultralytics import YOLO
 import sys
+import os
+from pathlib import Path
 
-def main(video_path):
-    print(f"Loading sample video: {video_path}")
-    # YOLO11 default weights. Will download if not present in models/
-    model = YOLO("models/yolo11n.pt") 
+# Add the src directory to system path so we can import CameraStream
+src_dir = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(src_dir)
+from camera_stream import CameraStream
+
+def main(video_path_relative):
+    print(f"[*] Initializing OOP CameraStream from: {video_path_relative}")
     
-    cap = cv2.VideoCapture(video_path)
-    if not cap.isOpened():
-        print(f"Error: Could not open video at {video_path}.")
+    # Instantiate the OO representation
+    stream = CameraStream(video_path_relative)
+    if not stream.video_path.exists():
+        print(f"Error: Could not find video at {stream.video_path}.")
+        return
+        
+    print(f"[+] Loaded stream: {stream.get_summary()}")
+    
+    # YOLO11 default weights. Will download if not present in models/
+    # Ensure inference targets the detected device
+    print(f"[*] Loading model on device: {stream.device}")
+    model = YOLO("models/yolo11n.pt")
+    
+    if not stream.open_stream():
+        print(f"Error: Could not open video stream.")
         return
         
     frame_count = 0
-    while cap.isOpened():
-        ret, frame = cap.read()
+    while True:
+        ret, frame = stream.read_frame()
         if not ret:
             break
             
-        results = model(frame, verbose=False)
+        results = model(frame, verbose=False, device=stream.device)
         frame_count += 1
         
         # Output player/ball coordinates
@@ -46,14 +63,14 @@ def main(video_path):
         # if cv2.waitKey(1) & 0xFF == ord('q'):
         #     break
 
-    cap.release()
+    stream.close_stream()
     cv2.destroyAllWindows()
     print("Inference completed.")
 
 if __name__ == "__main__":
-    print("Baseline Inference Template (track_v1.py)")
+    print("Baseline Inference Template (track_v1.py) via OOP CameraStream")
     if len(sys.argv) > 1:
         main(sys.argv[1])
     else:
-        print("Usage: python src/track_v1.py <video_path>")
+        print("Usage: python src/track_v1.py <relative_video_path>")
         print("Example: python src/track_v1.py data/raw/cam1.mp4")

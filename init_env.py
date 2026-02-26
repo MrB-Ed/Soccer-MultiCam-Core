@@ -15,18 +15,19 @@ def check_cuda():
 def check_cameras(data_dir="data/raw"):
     print(f"[*] Verifying camera streams in {data_dir}...")
     if not os.path.exists(data_dir):
-        print(f"    [!] Directory {data_dir} does not exist.")
-        return False
+        print(f"    [!] Directory {data_dir} does not exist. Creating it...")
+        os.makedirs(data_dir, exist_ok=True)
+        return 0
 
     files = os.listdir(data_dir)
     videos = [f for f in files if f.endswith(('.mp4', '.mov', '.avi'))]
     
-    if len(videos) >= 5:
-        print(f"    [+] Found {len(videos)} camera streams.")
-        return True
+    count = len(videos)
+    if count > 0:
+        print(f"    [+] Drop-and-Detect: Found {count} camera stream(s) ready for processing.")
     else:
-        print(f"    [-] Found {len(videos)} streams. Expected at least 5 camera streams.")
-        return False
+        print("    [-] Drop-and-Detect: No camera streams found in the data directory yet.")
+    return count
 
 if __name__ == "__main__":
     print("-" * 40)
@@ -45,7 +46,10 @@ if __name__ == "__main__":
         sys.exit(1)
 
     check_cuda()
-    check_cameras(os.path.join(os.path.dirname(__file__), "data", "raw"))
+    count = check_cameras(os.path.join(os.path.dirname(__file__), "data", "raw"))
     print("-" * 40)
-    print("Actual Next Step: Place the 5 camera recorded videos into the 'data/raw' folder for ingestion.")
+    if count == 0:
+        print("Actual Next Step: Place any number of camera recorded videos into the 'data/raw' folder for ingestion.")
+    else:
+        print(f"Ready: {count} streams available for processing. Run the app or scripts to begin.")
     print("-" * 40)
