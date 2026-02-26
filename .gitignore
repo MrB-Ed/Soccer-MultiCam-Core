@@ -1,0 +1,30 @@
+# Environments
+venv/
+.env
+__pycache__/
+*.pyc
+*.pyo
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# MultiCam project specific
+data/raw/*
+!data/raw/.gitkeep
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Large binary videos
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Models
+models/*.pt
+models/*.onnx
+!models/.gitkeep
